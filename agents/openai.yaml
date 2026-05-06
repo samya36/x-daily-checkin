@@ -1,0 +1,4 @@
+interface:
+  display_name: "X Daily Checkin"
+  short_description: "Daily X execution board for 3 accounts"
+  default_prompt: "Use $x-daily-checkin to create or open my daily X/Twitter check-in dashboard."

@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>X 三账号每日打卡</title>
+  <style>
+    :root {
+      --paper: #f3efe4;
+      --ink: #171713;
+      --muted: #6e6a5f;
+      --line: #d5cdbb;
+      --panel: #fffaf0;
+      --panel-strong: #ede4d0;
+      --black: #11110f;
+      --red: #b73e2f;
+      --blue: #225d9c;
+      --green: #4f6f3b;
+      --gold: #b2832d;
+      --shadow: 0 18px 50px rgba(39, 34, 24, .14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background:
+        linear-gradient(rgba(23, 23, 19, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 23, 19, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Avenir Next", "DIN Alternate", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1460px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 26px 0 44px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.1fr auto;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 18px;
+      border: 2px solid var(--black);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .title-block {
+      padding: 20px 22px 18px;
+      border-right: 2px solid var(--black);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 68px);
+      line-height: .9;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .date-panel {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 330px;
+      padding: 18px;
+      background: var(--black);
+      color: var(--paper);
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .date-label {
+      font-size: 12px;
+      color: #d9d0bc;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 800;
+    }
+
+    .date-value {
+      margin: 12px 0;
+      font-family: "DIN Condensed", "DIN Alternate", "PingFang SC", sans-serif;
+      font-size: 44px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(243, 239, 228, .35);
+      border-radius: 0;
+      color: var(--paper);
+      background: transparent;
+    }
+
+    .icon-btn:hover {
+      background: rgba(243, 239, 228, .1);
+    }
+
+    .progress-board {
+      display: grid;
+      grid-template-columns: 220px repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .score-card,
+    .metric-card {
+      border: 2px solid var(--black);
+      background: var(--panel);
+      box-shadow: 8px 8px 0 rgba(17, 17, 15, .08);
+    }
+
+    .score-card {
+      padding: 18px;
+    }
+
+    .score-number {
+      font-family: "DIN Condensed", "DIN Alternate", sans-serif;
+      font-size: 76px;
+      line-height: .85;
+      font-weight: 900;
+    }
+
+    .score-caption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .metric-card {
+      min-height: 118px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 7px;
+      background: var(--accent);
+      transform: scaleX(var(--ratio));
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .metric-title {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric-value {
+      font-family: "DIN Condensed", "DIN Alternate", sans-serif;
+      font-size: 54px;
+      line-height: .9;
+      font-weight: 900;
+    }
+
+    .metric-goal {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .accounts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .account {
+      border: 2px solid var(--black);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .account-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      background: var(--panel-strong);
+      border-bottom: 2px solid var(--black);
+    }
+
+    .account-name {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    .account-name:focus {
+      border-bottom-color: var(--black);
+    }
+
+    .account-done {
+      min-width: 74px;
+      padding: 7px 10px;
+      border: 2px solid var(--black);
+      background: var(--paper);
+      text-align: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .account-body {
+      padding: 14px;
+    }
+
+    .section {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:first-child {
+      padding-top: 0;
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-weight: 900;
+    }
+
+    .section-title small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tweet-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .tweet-item {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 9px;
+      align-items: start;
+    }
+
+    .check {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      margin: 0;
+      appearance: none;
+      border: 2px solid var(--black);
+      background: var(--paper);
+    }
+
+    .check:checked {
+      background: var(--green);
+    }
+
+    .check:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    textarea,
+    .text-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: #fffdf7;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 54px;
+      max-height: 140px;
+      resize: vertical;
+      padding: 9px 10px;
+      line-height: 1.45;
+    }
+
+    textarea:focus,
+    .text-input:focus {
+      border-color: var(--black);
+      box-shadow: 0 0 0 2px rgba(34, 93, 156, .14);
+    }
+
+    .counter {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .counter-number {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border: 2px solid var(--black);
+      background: #fffdf7;
+      font-family: "DIN Condensed", "DIN Alternate", sans-serif;
+      font-size: 50px;
+      line-height: .9;
+      font-weight: 900;
+    }
+
+    .counter-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .step-btn {
+      min-height: 34px;
+      border: 2px solid var(--black);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .step-btn:hover {
+      background: var(--black);
+      color: var(--paper);
+    }
+
+    .bar {
+      height: 10px;
+      margin-top: 10px;
+      background: #dfd5c0;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      width: var(--width);
+      height: 100%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+
+    .quality {
+      display: grid;
+      gap: 8px;
+      margin-top: 11px;
+      padding: 10px;
+      border: 1px dashed #a69c87;
+      background: rgba(237, 228, 208, .58);
+    }
+
+    .quality label {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+      color: #38352e;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .quality input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--black);
+    }
+
+    .follow-note {
+      margin-top: 10px;
+      min-height: 64px;
+    }
+
+    .daily-log {
+      margin-top: 16px;
+      border: 2px solid var(--black);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .daily-log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 2px solid var(--black);
+      background: var(--panel-strong);
+      font-weight: 900;
+    }
+
+    .log-body {
+      padding: 14px;
+    }
+
+    .log-body textarea {
+      min-height: 110px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .primary-btn,
+    .plain-btn {
+      min-height: 40px;
+      border: 2px solid var(--black);
+      border-radius: 0;
+      padding: 0 14px;
+      font-weight: 900;
+    }
+
+    .primary-btn {
+      background: var(--black);
+      color: var(--paper);
+    }
+
+    .plain-btn {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .primary-btn:hover,
+    .plain-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 28px;
+      padding: 0 10px;
+      border: 2px solid currentColor;
+      color: var(--red);
+      transform: rotate(-3deg);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      padding: 12px 14px;
+      border: 2px solid var(--black);
+      background: var(--black);
+      color: var(--paper);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .topbar,
+      .progress-board,
+      .accounts {
+        grid-template-columns: 1fr;
+      }
+
+      .title-block {
+        border-right: 0;
+        border-bottom: 2px solid var(--black);
+      }
+
+      .date-panel {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 18px, 1460px);
+        padding-top: 10px;
+      }
+
+      .topbar {
+        gap: 0;
+      }
+
+      .title-block {
+        padding: 16px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+      }
+
+      .date-value {
+        font-size: 34px;
+      }
+
+      .counter {
+        grid-template-columns: 72px 1fr;
+      }
+
+      .counter-number {
+        font-size: 42px;
+      }
+
+      .counter-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .daily-log-header {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="topbar" aria-labelledby="page-title">
+      <div class="title-block">
+        <div class="eyebrow">Daily execution board</div>
+        <h1 id="page-title">X 三账号每日打卡</h1>
+        <p class="subtitle">
+          每天只看硬指标：每个账号 3 条推文、50 条高质量评论、关注 10 个高质量账号。页面会自动保存到本机浏览器，不需要登录。
+        </p>
+      </div>
+      <aside class="date-panel">
+        <div class="date-row">
+          <button class="icon-btn" id="prev-day" title="前一天" aria-label="前一天">‹</button>
+          <div class="date-label">当前打卡日</div>
+          <button class="icon-btn" id="next-day" title="后一天" aria-label="后一天">›</button>
+        </div>
+        <div class="date-value" id="date-value"></div>
+        <div class="actions">
+          <button class="primary-btn" id="today-btn">今天</button>
+          <button class="plain-btn" id="reset-btn">清空当天</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="progress-board" aria-label="今日总进度">
+      <div class="score-card">
+        <div class="score-number"><span id="total-percent">0</span>%</div>
+        <div class="score-caption">总完成度。满分不是感觉良好，而是 9 条推文、150 条评论、30 个关注。</div>
+      </div>
+      <div class="metric-card" style="--accent: var(--red); --ratio: 0;">
+        <div class="metric-top">
+          <div>
+            <div class="metric-title">推文</div>
+            <div class="metric-goal">目标 9 条</div>
+          </div>
+          <div class="metric-value"><span id="tweet-total">0</span>/9</div>
+        </div>
+      </div>
+      <div class="metric-card" style="--accent: var(--blue); --ratio: 0;">
+        <div class="metric-top">
+          <div>
+            <div class="metric-title">高质量评论</div>
+            <div class="metric-goal">目标 150 条</div>
+          </div>
+          <div class="metric-value"><span id="comment-total">0</span>/150</div>
+        </div>
+      </div>
+      <div class="metric-card" style="--accent: var(--green); --ratio: 0;">
+        <div class="metric-top">
+          <div>
+            <div class="metric-title">关注</div>
+            <div class="metric-goal">目标 30 人</div>
+          </div>
+          <div class="metric-value"><span id="follow-total">0</span>/30</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="accounts" id="accounts" aria-label="账号打卡"></section>
+
+    <section class="daily-log">
+      <div class="daily-log-header">
+        <div>收工记录</div>
+        <div class="actions">
+          <span class="stamp" id="status-stamp">未完成</span>
+          <button class="plain-btn" id="export-btn">导出 Markdown</button>
+        </div>
+      </div>
+      <div class="log-body">
+        <textarea id="daily-note" placeholder="今天哪些评论有效？哪类帖子值得明天继续蹲？记录 3-5 行就够。"></textarea>
+        <p class="mini">建议只写执行证据，不写情绪长文：爆款帖链接、有效评论话术、值得继续关注的账号类型。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const goals = {
+      tweetsPerAccount: 3,
+      commentsPerAccount: 50,
+      followsPerAccount: 10,
+      accountCount: 3
+    };
+
+    const accountDefaults = ["账号 A", "账号 B", "账号 C"];
+    const accountAccent = ["var(--red)", "var(--blue)", "var(--green)"];
+    const stateKey = "x-daily-checkin-v1";
+
+    let currentDate = toDateKey(new Date());
+    let store = loadStore();
+
+    const accountsEl = document.getElementById("accounts");
+    const dateValueEl = document.getElementById("date-value");
+    const toastEl = document.getElementById("toast");
+
+    function toDateKey(date) {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function shiftDate(dateKey, diff) {
+      const date = new Date(`${dateKey}T00:00:00`);
+      date.setDate(date.getDate() + diff);
+      return toDateKey(date);
+    }
+
+    function loadStore() {
+      try {
+        return JSON.parse(localStorage.getItem(stateKey)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveStore() {
+      localStorage.setItem(stateKey, JSON.stringify(store));
+    }
+
+    function defaultDay() {
+      return {
+        note: "",
+        accounts: accountDefaults.map((name) => ({
+          name,
+          tweets: [
+            { done: false, text: "" },
+            { done: false, text: "" },
+            { done: false, text: "" }
+          ],
+          comments: 0,
+          follows: 0,
+          followNote: "",
+          quality: {
+            relevant: false,
+            useful: false,
+            nonGeneric: false
+          }
+        }))
+      };
+    }
+
+    function getDay() {
+      if (!store[currentDate]) {
+        store[currentDate] = defaultDay();
+        saveStore();
+      }
+      return store[currentDate];
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function render() {
+      const day = getDay();
+      dateValueEl.textContent = currentDate;
+      accountsEl.innerHTML = "";
+
+      day.accounts.forEach((account, accountIndex) => {
+        const doneTweets = account.tweets.filter((tweet) => tweet.done).length;
+        const accountScore = Math.round((
+          doneTweets / goals.tweetsPerAccount +
+          account.comments / goals.commentsPerAccount +
+          account.follows / goals.followsPerAccount
+        ) / 3 * 100);
+
+        const card = document.createElement("article");
+        card.className = "account";
+        card.innerHTML = `
+          <header class="account-header">
+            <input class="account-name" value="${escapeHtml(account.name)}" aria-label="账号名称" data-path="${accountIndex}.name" />
+            <div class="account-done">${accountScore}%</div>
+          </header>
+          <div class="account-body">
+            <section class="section">
+              <div class="section-title">
+                <span>推文发布</span>
+                <small>${doneTweets}/3</small>
+              </div>
+              <div class="tweet-list">
+                ${account.tweets.map((tweet, tweetIndex) => `
+                  <label class="tweet-item">
+                    <input class="check" type="checkbox" ${tweet.done ? "checked" : ""} data-path="${accountIndex}.tweets.${tweetIndex}.done" />
+                    <textarea data-path="${accountIndex}.tweets.${tweetIndex}.text" placeholder="第 ${tweetIndex + 1} 条：主题 / 链接 / 发布证据">${escapeHtml(tweet.text)}</textarea>
+                  </label>
+                `).join("")}
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-title">
+                <span>高质量评论</span>
+                <small>${account.comments}/50</small>
+              </div>
+              ${counterTemplate(accountIndex, "comments", account.comments, goals.commentsPerAccount, accountAccent[accountIndex])}
+              <div class="quality">
+                <label><input type="checkbox" ${account.quality.relevant ? "checked" : ""} data-path="${accountIndex}.quality.relevant" />评论对象来自热门帖或账号相关赛道</label>
+                <label><input type="checkbox" ${account.quality.useful ? "checked" : ""} data-path="${accountIndex}.quality.useful" />评论有信息增量：补充、反驳、案例、问题至少一种</label>
+                <label><input type="checkbox" ${account.quality.nonGeneric ? "checked" : ""} data-path="${accountIndex}.quality.nonGeneric" />不是“支持”“学习了”这种可复制废话</label>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-title">
+                <span>关注高质量账号</span>
+                <small>${account.follows}/10</small>
+              </div>
+              ${counterTemplate(accountIndex, "follows", account.follows, goals.followsPerAccount, accountAccent[accountIndex])}
+              <textarea class="follow-note" data-path="${accountIndex}.followNote" placeholder="记录 1-3 个最值得跟进的账号，明天优先互动。">${escapeHtml(account.followNote)}</textarea>
+            </section>
+          </div>
+        `;
+        accountsEl.appendChild(card);
+      });
+
+      document.getElementById("daily-note").value = day.note;
+      bindInputs();
+      renderTotals();
+    }
+
+    function counterTemplate(accountIndex, field, value, max, accent) {
+      const width = `${Math.round(value / max * 100)}%`;
+      return `
+        <div class="counter">
+          <div class="counter-number">${value}</div>
+          <div>
+            <div class="counter-actions">
+              <button class="step-btn" data-step="${accountIndex}.${field}.-5">-5</button>
+              <button class="step-btn" data-step="${accountIndex}.${field}.-1">-1</button>
+              <button class="step-btn" data-step="${accountIndex}.${field}.1">+1</button>
+              <button class="step-btn" data-step="${accountIndex}.${field}.5">+5</button>
+            </div>
+            <div class="bar" style="--accent: ${accent};"><span style="--width: ${width};"></span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindInputs() {
+      document.querySelectorAll("[data-path]").forEach((el) => {
+        const handler = () => {
+          const day = getDay();
+          const parts = el.dataset.path.split(".");
+          const account = day.accounts[Number(parts[0])];
+          if (parts[1] === "name") account.name = el.value;
+          if (parts[1] === "followNote") account.followNote = el.value;
+          if (parts[1] === "tweets") {
+            const tweet = account.tweets[Number(parts[2])];
+            tweet[parts[3]] = el.type === "checkbox" ? el.checked : el.value;
+          }
+          if (parts[1] === "quality") account.quality[parts[2]] = el.checked;
+          saveStore();
+          if (el.tagName !== "TEXTAREA" && parts[1] !== "name") render();
+          else renderTotals();
+        };
+        el.addEventListener(el.type === "checkbox" ? "change" : "input", handler);
+      });
+
+      document.querySelectorAll("[data-step]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const [accountIndex, field, step] = button.dataset.step.split(".");
+          const day = getDay();
+          const max = field === "comments" ? goals.commentsPerAccount : goals.followsPerAccount;
+          day.accounts[Number(accountIndex)][field] = clamp(day.accounts[Number(accountIndex)][field] + Number(step), 0, max);
+          saveStore();
+          render();
+        });
+      });
+    }
+
+    function renderTotals() {
+      const day = getDay();
+      day.note = document.getElementById("daily-note").value;
+      saveStore();
+
+      const tweetTotal = day.accounts.reduce((sum, account) => sum + account.tweets.filter((tweet) => tweet.done).length, 0);
+      const commentTotal = day.accounts.reduce((sum, account) => sum + account.comments, 0);
+      const followTotal = day.accounts.reduce((sum, account) => sum + account.follows, 0);
+      const totalGoal = 9 + 150 + 30;
+      const totalDone = tweetTotal + commentTotal + followTotal;
+      const percent = Math.round(totalDone / totalGoal * 100);
+
+      document.getElementById("tweet-total").textContent = tweetTotal;
+      document.getElementById("comment-total").textContent = commentTotal;
+      document.getElementById("follow-total").textContent = followTotal;
+      document.getElementById("total-percent").textContent = percent;
+      document.querySelectorAll(".metric-card")[0].style.setProperty("--ratio", tweetTotal / 9);
+      document.querySelectorAll(".metric-card")[1].style.setProperty("--ratio", commentTotal / 150);
+      document.querySelectorAll(".metric-card")[2].style.setProperty("--ratio", followTotal / 30);
+
+      const stamp = document.getElementById("status-stamp");
+      stamp.textContent = percent >= 100 ? "已收工" : "未完成";
+      stamp.style.color = percent >= 100 ? "var(--green)" : "var(--red)";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function exportMarkdown() {
+      const day = getDay();
+      const lines = [`# X 三账号打卡 ${currentDate}`, ""];
+      day.accounts.forEach((account) => {
+        const tweets = account.tweets.filter((tweet) => tweet.done).length;
+        lines.push(`## ${account.name}`);
+        lines.push(`- 推文：${tweets}/3`);
+        account.tweets.forEach((tweet, index) => {
+          lines.push(`  - ${tweet.done ? "[x]" : "[ ]"} 第 ${index + 1} 条：${tweet.text || ""}`);
+        });
+        lines.push(`- 高质量评论：${account.comments}/50`);
+        lines.push(`- 关注高质量账号：${account.follows}/10`);
+        if (account.followNote) lines.push(`- 关注备注：${account.followNote}`);
+        lines.push("");
+      });
+      if (day.note) {
+        lines.push("## 收工记录");
+        lines.push(day.note);
+      }
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("已复制 Markdown 打卡记录"));
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      window.setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    document.getElementById("daily-note").addEventListener("input", renderTotals);
+    document.getElementById("prev-day").addEventListener("click", () => {
+      currentDate = shiftDate(currentDate, -1);
+      render();
+    });
+    document.getElementById("next-day").addEventListener("click", () => {
+      currentDate = shiftDate(currentDate, 1);
+      render();
+    });
+    document.getElementById("today-btn").addEventListener("click", () => {
+      currentDate = toDateKey(new Date());
+      render();
+    });
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (confirm("确定清空当前日期的打卡数据？")) {
+        store[currentDate] = defaultDay();
+        saveStore();
+        render();
+      }
+    });
+    document.getElementById("export-btn").addEventListener("click", exportMarkdown);
+
+    render();
+  </script>
+</body>
+</html>
