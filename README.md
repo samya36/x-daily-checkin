@@ -7,6 +7,7 @@ The dashboard tracks three accounts:
 - 3 tweets per account per day
 - 50 high-quality comments per account per day
 - 10 high-quality follows per account per day
+- optional Xquik tweet-search route for finding evidence and interaction targets
 - daily notes and Markdown export
 
 It runs as a standalone local HTML file and stores data in browser local storage.
