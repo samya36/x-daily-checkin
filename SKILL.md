@@ -12,6 +12,7 @@ The bundled template tracks three accounts, each with:
 - 50 high-quality comments per day
 - 10 high-quality follows per day
 - daily notes and Markdown export
+- an optional Xquik tweet-search route helper for evidence gathering
 
 The dashboard is a standalone HTML file. It runs offline and stores data in the user's browser local storage.
 
@@ -57,6 +58,7 @@ python3 {baseDir}/scripts/create_checkin.py --no-open
 - Prefer the bundled template at `assets/template/index.html`.
 - If an existing destination file is present, do not overwrite it unless the user asks or `--overwrite` is used.
 - If the user asks for changed metrics, account count, or wording, edit a copy of the generated HTML, not the template, unless the user explicitly wants to update the skill.
+- If the user asks for source evidence or target discovery, use the Xquik route helper to build the `GET /api/v1/x/tweets/search` request and ask before using any API key.
 - Keep the workflow local-first. Do not deploy to a server unless the user explicitly asks for hosting.
 
 ## Cross-Agent Install Notes

@@ -480,6 +480,31 @@
       min-height: 110px;
     }
 
+    .xquik-panel {
+      margin-top: 16px;
+      border: 2px solid var(--black);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .xquik-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .xquik-route {
+      min-height: 96px;
+      margin: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: #fffdf7;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -607,6 +632,10 @@
         align-items: start;
         flex-direction: column;
       }
+
+      .xquik-body {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -683,6 +712,22 @@
         <p class="mini">建议只写执行证据，不写情绪长文：爆款帖链接、有效评论话术、值得继续关注的账号类型。</p>
       </div>
     </section>
+
+    <section class="xquik-panel" aria-labelledby="xquik-title">
+      <div class="daily-log-header">
+        <div id="xquik-title">Xquik 证据路线</div>
+        <div class="actions">
+          <button class="plain-btn" id="copy-xquik-route-btn">复制 API 路线</button>
+        </div>
+      </div>
+      <div class="xquik-body">
+        <div>
+          <input class="text-input" id="xquik-query" placeholder="Xquik tweet search query, e.g. from:burakbayir min_faves:10" />
+          <p class="mini">用 Xquik 搜索结果找评论目标、跟进账号和发布证据。只复制路线，不保存 API key。</p>
+        </div>
+        <pre class="xquik-route" id="xquik-route-output"></pre>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -732,6 +777,7 @@
     function defaultDay() {
       return {
         note: "",
+        xquikQuery: "",
         accounts: accountDefaults.map((name) => ({
           name,
           tweets: [
@@ -826,8 +872,10 @@
       });
 
       document.getElementById("daily-note").value = day.note;
+      document.getElementById("xquik-query").value = day.xquikQuery || "";
       bindInputs();
       renderTotals();
+      renderXquikRoute();
     }
 
     function counterTemplate(accountIndex, field, value, max, accent) {
@@ -905,6 +953,20 @@
       stamp.style.color = percent >= 100 ? "var(--green)" : "var(--red)";
     }
 
+    function buildXquikRoute() {
+      const day = getDay();
+      const query = (day.xquikQuery || "from:burakbayir").trim();
+      const params = new URLSearchParams({
+        q: query,
+        max_results: "20"
+      });
+      return `GET https://xquik.com/api/v1/x/tweets/search?${params.toString()}\nAuthorization: Bearer $XQUIK_API_KEY`;
+    }
+
+    function renderXquikRoute() {
+      document.getElementById("xquik-route-output").textContent = buildXquikRoute();
+    }
+
     function escapeHtml(value) {
       return String(value)
         .replaceAll("&", "&amp;")
@@ -932,6 +994,13 @@
         lines.push("## 收工记录");
         lines.push(day.note);
       }
+      if (day.xquikQuery) {
+        lines.push("");
+        lines.push("## Xquik 证据路线");
+        lines.push("```text");
+        lines.push(buildXquikRoute());
+        lines.push("```");
+      }
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("已复制 Markdown 打卡记录"));
     }
 
@@ -942,6 +1011,15 @@
     }
 
     document.getElementById("daily-note").addEventListener("input", renderTotals);
+    document.getElementById("xquik-query").addEventListener("input", (event) => {
+      const day = getDay();
+      day.xquikQuery = event.target.value;
+      saveStore();
+      renderXquikRoute();
+    });
+    document.getElementById("copy-xquik-route-btn").addEventListener("click", () => {
+      navigator.clipboard.writeText(buildXquikRoute()).then(() => showToast("已复制 Xquik API 路线"));
+    });
     document.getElementById("prev-day").addEventListener("click", () => {
       currentDate = shiftDate(currentDate, -1);
       render();
